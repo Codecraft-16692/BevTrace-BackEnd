@@ -13,7 +13,7 @@ BevTrace's own contexts (see `diagrams/context-map.svg`, generated from the impo
 | `telemetry` | devices, models, location stream, disconnections | uses `DispatchContextFacade`; publishes `ReadingRecorded` |
 | `incident` | alert rules, incidents, corrective actions, notifications | uses telemetry/traceability facades; reacts to dispatch, inventory and traceability events |
 | `analytics` | logistics reports, KPIs | uses dispatch/inventory facades |
-| `subscription` | plans, subscriptions, payments, newsletter, contact | self-contained |
+| `subscription` | plans, subscriptions, payments | self-contained |
 
 Rule: another context may only be reached through its `interfaces.acl.*ContextFacade` or its `domain.model.events.*`.
 Domain events are the integration contract as well (no separate integration-event classes).
@@ -34,7 +34,7 @@ queries and the **query service**, the **resource** with its **assembler** and t
 
 ## Flow of a command (dispatch departure)
 
-`POST /dispatch-orders/{id}/departure` -> `DispatchOrdersController` (validates the body resource, builds a `RegisterDepartureCommand` with the
+`POST /dispatch-orders/{id}/departures` -> `DispatchOrdersController` (validates the body resource, builds a `RegisterDepartureCommand` with the
 assembler) -> `DispatchOrderCommandService.handle` (one transaction, `Results.attempt`) -> `DispatchOrder.depart()` checks the state machine and
 registers `DispatchDeparted` -> adapter saves and publishes -> `traceability` handler starts the route in the same transaction -> the controller turns
 the `Result` into a response with `ResponseEntityAssembler`.
@@ -50,7 +50,7 @@ Messages (English / Spanish) come from `shared/infrastructure/i18n/ErrorMessages
 
 Stateless JWT (HS256, jjwt) in `iam/infrastructure/authorization/sfs`: `BearerAuthorizationRequestFilter` loads the user by e-mail on every request
 (so a disabled account stops working immediately), role = the single authority (`ROLE_ADMIN`, `ROLE_LOGISTICS_MANAGER`, `ROLE_WAREHOUSE_OPERATOR`).
-Public: sign-in/up, role and plan catalogs, the two public forms, Swagger, health. Everything else: token + `@PreAuthorize` per endpoint;
+Public: sign-in, sign-up, role and plan catalogs, Swagger, health. Everything else: token + `@PreAuthorize` per endpoint;
 owner scoping (subscriptions, payments) and role scoping (notifications) are applied in the controllers. `ForbiddenRequestAdvice` makes `@PreAuthorize`
 rejections answer 403 (the shared handler would report them as 500).
 

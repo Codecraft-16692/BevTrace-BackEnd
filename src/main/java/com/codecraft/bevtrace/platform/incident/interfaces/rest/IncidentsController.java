@@ -79,7 +79,7 @@ public class IncidentsController {
 
     @PreAuthorize("isAuthenticated()")
     @GetMapping("/{id}")
-    @Operation(summary = "Get a incident record by id")
+    @Operation(summary = "Get an incident record by id")
     @ApiResponse(responseCode = "200", description = "The incident record was found",
             content = @Content(schema = @Schema(implementation = IncidentRecordResource.class)))
     public ResponseEntity<?> getById(@PathVariable Long id) {

@@ -7,9 +7,9 @@ Generated from the controllers by `tools/generate_docs.py`. Base path `/api/v1`.
 | Method | Path | Access | Summary |
 |---|---|---|---|
 | POST | `/api/v1/authentication/tokens` | public | Sign in |
-| POST | `/api/v1/authentication/registrations` | public | Register a user |
 | GET | `/api/v1/roles` | public | List roles |
 | GET | `/api/v1/roles/{id}` | public | Get a role by id |
+| POST | `/api/v1/users` | public | Register a user |
 | GET | `/api/v1/users` | ROLE_ADMIN, ROLE_LOGISTICS_MANAGER | List users |
 | GET | `/api/v1/users/{id}` | ROLE_ADMIN, ROLE_LOGISTICS_MANAGER | Get a user by id |
 | POST | `/api/v1/users/{id}/permissions` | ROLE_ADMIN, ROLE_LOGISTICS_MANAGER | Grant a permission (role) to a user and enable the account |
@@ -20,10 +20,10 @@ Generated from the controllers by `tools/generate_docs.py`. Base path `/api/v1`.
 | Method | Path | Access | Summary |
 |---|---|---|---|
 | GET | `/api/v1/inventory-discrepancies` | isAuthenticated() | List inventory discrepancies |
-| GET | `/api/v1/inventory-discrepancies/{id}` | isAuthenticated() | Get a inventory discrepancy by id |
+| GET | `/api/v1/inventory-discrepancies/{id}` | isAuthenticated() | Get an inventory discrepancy by id |
 | POST | `/api/v1/inventory-discrepancies/{id}/resolutions` | ROLE_ADMIN, ROLE_LOGISTICS_MANAGER | Resolve a discrepancy |
 | GET | `/api/v1/inventory-reconciliations` | isAuthenticated() | List inventory reconciliations |
-| GET | `/api/v1/inventory-reconciliations/{id}` | isAuthenticated() | Get a inventory reconciliation by id |
+| GET | `/api/v1/inventory-reconciliations/{id}` | isAuthenticated() | Get an inventory reconciliation by id |
 | POST | `/api/v1/inventory-reconciliations` | isAuthenticated() | Run a physical reconciliation |
 | POST | `/api/v1/inventory-reconciliations/{id}/confirmations` | ROLE_ADMIN, ROLE_LOGISTICS_MANAGER | Confirm a reconciliation |
 | GET | `/api/v1/batches` | isAuthenticated() | List product batches |
@@ -93,7 +93,7 @@ Generated from the controllers by `tools/generate_docs.py`. Base path `/api/v1`.
 | Method | Path | Access | Summary |
 |---|---|---|---|
 | GET | `/api/v1/alert-rules` | isAuthenticated() | List alert rules |
-| GET | `/api/v1/alert-rules/{id}` | isAuthenticated() | Get a alert rule by id |
+| GET | `/api/v1/alert-rules/{id}` | isAuthenticated() | Get an alert rule by id |
 | POST | `/api/v1/alert-rules` | ROLE_ADMIN,ROLE_LOGISTICS_MANAGER | Create an alert rule |
 | PATCH | `/api/v1/alert-rules/{id}/states` | ROLE_ADMIN,ROLE_LOGISTICS_MANAGER | Enable or disable a rule |
 | GET | `/api/v1/corrective-actions` | isAuthenticated() | List corrective actions |

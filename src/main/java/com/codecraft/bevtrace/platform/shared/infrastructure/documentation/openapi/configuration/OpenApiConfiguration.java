@@ -29,7 +29,7 @@ public class OpenApiConfiguration {
 
             ## Conventions
             - Resources are plural nouns (`/batches`, `/dispatch-orders`) and every route starts with `/api/v1`.
-            - Actions on a resource are sub-resources created with `POST` (for example `POST /dispatch-orders/{id}/departures`).
+            - Actions on a resource are sub-resources: `POST` for commands (for example `POST /dispatch-orders/{id}/departures`) and `PATCH` when the action only changes one field (for example `PATCH /notifications/{id}/read-receipts`).
             - List endpoints accept `?field=value` filters plus `_sort`, `_order` and `_limit`.
             - Dates use ISO-8601: `yyyy-MM-dd` for days and UTC instants for moments.
 
