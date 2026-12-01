@@ -17,6 +17,9 @@ import com.codecraft.bevtrace.platform.subscription.interfaces.rest.transform.Su
 import com.codecraft.bevtrace.platform.shared.application.result.ApplicationError;
 import com.codecraft.bevtrace.platform.shared.interfaces.rest.transform.ErrorResponseAssembler;
 import io.swagger.v3.oas.annotations.Operation;
+import io.swagger.v3.oas.annotations.media.Content;
+import io.swagger.v3.oas.annotations.media.Schema;
+import io.swagger.v3.oas.annotations.responses.ApiResponse;
 import io.swagger.v3.oas.annotations.tags.Tag;
 import org.springframework.http.ResponseEntity;
 import org.springframework.security.access.prepost.PreAuthorize;
@@ -38,7 +41,7 @@ import static org.springframework.http.MediaType.APPLICATION_JSON_VALUE;
  */
 @RestController
 @RequestMapping(value = "/api/v1/subscriptions", produces = APPLICATION_JSON_VALUE)
-@Tag(name = "Subscriptions", description = "Subscriptions of the subscription context")
+@Tag(name = "Subscription - Subscriptions", description = "Subscriptions of the companies to a plan.")
 public class SubscriptionsController {
 
     private final SubscriptionQueryService queryService;
@@ -81,6 +84,8 @@ public class SubscriptionsController {
     @PreAuthorize("isAuthenticated()")
     @GetMapping("/{id}")
     @Operation(summary = "Get a subscription by id")
+    @ApiResponse(responseCode = "200", description = "The subscription was found",
+            content = @Content(schema = @Schema(implementation = SubscriptionResource.class)))
     public ResponseEntity<?> getById(@PathVariable Long id, Authentication authentication) {
         return queryService.handle(new GetSubscriptionByIdQuery(id))
                 .filter(e -> isAdmin(authentication) || currentUserId(authentication).equals(e.getUserId()))
@@ -93,6 +98,8 @@ public class SubscriptionsController {
     @PostMapping
     @Operation(summary = "Buy a plan",
             description = "Simulated gateway. Card 4000000000000002 is always declined (HTTP 422, details subscription.errors.payment-declined).")
+    @ApiResponse(responseCode = "201", description = "The subscription was created",
+            content = @Content(schema = @Schema(implementation = SubscriptionResource.class)))
     public ResponseEntity<?> subscribe(@Valid @RequestBody SubscribeResource resource, Authentication authentication) {
         var command = SubscriptionCommandFromResourceAssembler.toCommandFromResource(currentUserId(authentication), resource);
         return ResponseEntityAssembler.toResponseEntityFromResult(commandService.handle(command),
@@ -102,6 +109,8 @@ public class SubscriptionsController {
     @PreAuthorize("isAuthenticated()")
     @PostMapping("/{id}/cancellations")
     @Operation(summary = "Cancel a subscription")
+    @ApiResponse(responseCode = "200", description = "The operation was applied; returns the updated subscription",
+            content = @Content(schema = @Schema(implementation = SubscriptionResource.class)))
     public ResponseEntity<?> cancel(@PathVariable Long id, Authentication authentication) {
         var command = SubscriptionCommandFromResourceAssembler.toCancelCommand(
                 currentUserId(authentication), isAdmin(authentication), id);

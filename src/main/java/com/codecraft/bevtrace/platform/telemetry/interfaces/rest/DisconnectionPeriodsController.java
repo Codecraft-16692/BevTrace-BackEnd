@@ -8,6 +8,9 @@ import com.codecraft.bevtrace.platform.telemetry.interfaces.rest.transform.Disco
 import com.codecraft.bevtrace.platform.shared.application.result.ApplicationError;
 import com.codecraft.bevtrace.platform.shared.interfaces.rest.transform.ErrorResponseAssembler;
 import io.swagger.v3.oas.annotations.Operation;
+import io.swagger.v3.oas.annotations.media.Content;
+import io.swagger.v3.oas.annotations.media.Schema;
+import io.swagger.v3.oas.annotations.responses.ApiResponse;
 import io.swagger.v3.oas.annotations.tags.Tag;
 import org.springframework.http.ResponseEntity;
 import org.springframework.security.access.prepost.PreAuthorize;
@@ -28,7 +31,7 @@ import static org.springframework.http.MediaType.APPLICATION_JSON_VALUE;
  */
 @RestController
 @RequestMapping(value = "/api/v1/disconnection-periods", produces = APPLICATION_JSON_VALUE)
-@Tag(name = "DisconnectionPeriods", description = "Disconnection Periods of the telemetry context")
+@Tag(name = "Telemetry - Disconnection Periods", description = "Periods in which a device stopped sending signal.")
 public class DisconnectionPeriodsController {
 
     private final DisconnectionPeriodQueryService queryService;
@@ -54,6 +57,8 @@ public class DisconnectionPeriodsController {
     @PreAuthorize("isAuthenticated()")
     @GetMapping("/{id}")
     @Operation(summary = "Get a disconnection period by id")
+    @ApiResponse(responseCode = "200", description = "The disconnection period was found",
+            content = @Content(schema = @Schema(implementation = DisconnectionPeriodResource.class)))
     public ResponseEntity<?> getById(@PathVariable Long id) {
         return queryService.handle(new GetDisconnectionPeriodByIdQuery(id))
                 .<ResponseEntity<?>>map(e -> ResponseEntity.ok(DisconnectionPeriodResourceFromEntityAssembler.toResourceFromEntity(e)))

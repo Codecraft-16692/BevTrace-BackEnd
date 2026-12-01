@@ -8,6 +8,9 @@ import com.codecraft.bevtrace.platform.dispatch.interfaces.rest.transform.Transp
 import com.codecraft.bevtrace.platform.shared.application.result.ApplicationError;
 import com.codecraft.bevtrace.platform.shared.interfaces.rest.transform.ErrorResponseAssembler;
 import io.swagger.v3.oas.annotations.Operation;
+import io.swagger.v3.oas.annotations.media.Content;
+import io.swagger.v3.oas.annotations.media.Schema;
+import io.swagger.v3.oas.annotations.responses.ApiResponse;
 import io.swagger.v3.oas.annotations.tags.Tag;
 import org.springframework.http.ResponseEntity;
 import org.springframework.security.access.prepost.PreAuthorize;
@@ -28,7 +31,7 @@ import static org.springframework.http.MediaType.APPLICATION_JSON_VALUE;
  */
 @RestController
 @RequestMapping(value = "/api/v1/vehicles", produces = APPLICATION_JSON_VALUE)
-@Tag(name = "TransportVehicles", description = "Transport Vehicles of the dispatch context")
+@Tag(name = "Dispatch - Transport Vehicles", description = "Fleet of vehicles with their capacity and availability.")
 public class TransportVehiclesController {
 
     private final TransportVehicleQueryService queryService;
@@ -54,6 +57,8 @@ public class TransportVehiclesController {
     @PreAuthorize("isAuthenticated()")
     @GetMapping("/{id}")
     @Operation(summary = "Get a transport vehicle by id")
+    @ApiResponse(responseCode = "200", description = "The transport vehicle was found",
+            content = @Content(schema = @Schema(implementation = TransportVehicleResource.class)))
     public ResponseEntity<?> getById(@PathVariable Long id) {
         return queryService.handle(new GetTransportVehicleByIdQuery(id))
                 .<ResponseEntity<?>>map(e -> ResponseEntity.ok(TransportVehicleResourceFromEntityAssembler.toResourceFromEntity(e)))

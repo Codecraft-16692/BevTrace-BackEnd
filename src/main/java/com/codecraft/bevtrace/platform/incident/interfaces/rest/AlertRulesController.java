@@ -19,6 +19,9 @@ import com.codecraft.bevtrace.platform.incident.application.commandservices.Aler
 import com.codecraft.bevtrace.platform.incident.interfaces.rest.resources.CreateAlertRuleResource;
 import com.codecraft.bevtrace.platform.incident.interfaces.rest.resources.UpdateAlertRuleStatusResource;
 import io.swagger.v3.oas.annotations.Operation;
+import io.swagger.v3.oas.annotations.media.Content;
+import io.swagger.v3.oas.annotations.media.Schema;
+import io.swagger.v3.oas.annotations.responses.ApiResponse;
 import io.swagger.v3.oas.annotations.tags.Tag;
 import org.springframework.http.ResponseEntity;
 import org.springframework.security.access.prepost.PreAuthorize;
@@ -38,8 +41,8 @@ import static org.springframework.http.MediaType.APPLICATION_JSON_VALUE;
  * Endpoints of the alert rules resource.
  */
 @RestController
-@RequestMapping(value = "/api/v1/rules", produces = APPLICATION_JSON_VALUE)
-@Tag(name = "AlertRules", description = "Alert Rules of the incident context")
+@RequestMapping(value = "/api/v1/alert-rules", produces = APPLICATION_JSON_VALUE)
+@Tag(name = "Incident - Alert Rules", description = "Thresholds used by the automatic incident detection.")
 public class AlertRulesController {
 
     private final AlertRuleQueryService queryService;
@@ -66,7 +69,9 @@ public class AlertRulesController {
 
     @PreAuthorize("isAuthenticated()")
     @GetMapping("/{id}")
-    @Operation(summary = "Get a alert rule by id")
+    @Operation(summary = "Get an alert rule by id")
+    @ApiResponse(responseCode = "200", description = "The alert rule was found",
+            content = @Content(schema = @Schema(implementation = AlertRuleResource.class)))
     public ResponseEntity<?> getById(@PathVariable Long id) {
         return queryService.handle(new GetAlertRuleByIdQuery(id))
                 .<ResponseEntity<?>>map(e -> ResponseEntity.ok(AlertRuleResourceFromEntityAssembler.toResourceFromEntity(e)))
@@ -77,6 +82,8 @@ public class AlertRulesController {
     @PreAuthorize("hasAnyAuthority('ROLE_ADMIN','ROLE_LOGISTICS_MANAGER')")
     @PostMapping
     @Operation(summary = "Create an alert rule")
+    @ApiResponse(responseCode = "201", description = "The alert rule was created",
+            content = @Content(schema = @Schema(implementation = AlertRuleResource.class)))
     public ResponseEntity<?> create(@Valid @RequestBody CreateAlertRuleResource resource) {
         var result = commandService.handle(IncidentCommandFromResourceAssembler.toCommandFromResource(resource));
         return ResponseEntityAssembler.toResponseEntityFromResult(result,
@@ -86,6 +93,8 @@ public class AlertRulesController {
     @PreAuthorize("hasAnyAuthority('ROLE_ADMIN','ROLE_LOGISTICS_MANAGER')")
     @PatchMapping("/{id}/states")
     @Operation(summary = "Enable or disable a rule")
+    @ApiResponse(responseCode = "200", description = "The operation was applied; returns the updated alert rule",
+            content = @Content(schema = @Schema(implementation = AlertRuleResource.class)))
     public ResponseEntity<?> changeStatus(@PathVariable Long id, @Valid @RequestBody UpdateAlertRuleStatusResource resource) {
         var result = commandService.handle(IncidentCommandFromResourceAssembler.toCommandFromResource(id, resource));
         return ResponseEntityAssembler.toResponseEntityFromResult(result,

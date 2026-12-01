@@ -18,6 +18,9 @@ import com.codecraft.bevtrace.platform.inventory.application.commandservices.Was
 import com.codecraft.bevtrace.platform.inventory.interfaces.rest.resources.ReportWasteResource;
 import com.codecraft.bevtrace.platform.inventory.interfaces.rest.transform.WasteRecordCommandFromResourceAssembler;
 import io.swagger.v3.oas.annotations.Operation;
+import io.swagger.v3.oas.annotations.media.Content;
+import io.swagger.v3.oas.annotations.media.Schema;
+import io.swagger.v3.oas.annotations.responses.ApiResponse;
 import io.swagger.v3.oas.annotations.tags.Tag;
 import org.springframework.http.ResponseEntity;
 import org.springframework.security.access.prepost.PreAuthorize;
@@ -38,7 +41,7 @@ import static org.springframework.http.MediaType.APPLICATION_JSON_VALUE;
  */
 @RestController
 @RequestMapping(value = "/api/v1/waste-records", produces = APPLICATION_JSON_VALUE)
-@Tag(name = "WasteRecords", description = "Waste Records of the inventory context")
+@Tag(name = "Inventory - Waste Records", description = "Units lost from a batch (shrinkage).")
 public class WasteRecordsController {
 
     private final WasteRecordQueryService queryService;
@@ -68,6 +71,8 @@ public class WasteRecordsController {
     @PreAuthorize("isAuthenticated()")
     @GetMapping("/{id}")
     @Operation(summary = "Get a waste record by id")
+    @ApiResponse(responseCode = "200", description = "The waste record was found",
+            content = @Content(schema = @Schema(implementation = WasteRecordResource.class)))
     public ResponseEntity<?> getById(@PathVariable Long id) {
         return queryService.handle(new GetWasteRecordByIdQuery(id))
                 .<ResponseEntity<?>>map(e -> ResponseEntity.ok(WasteRecordResourceFromEntityAssembler.toResourceFromEntity(e)))
@@ -78,6 +83,8 @@ public class WasteRecordsController {
     @PreAuthorize("isAuthenticated()")
     @PostMapping
     @Operation(summary = "Report waste", description = "Deducts the quantity from the batch stock.")
+    @ApiResponse(responseCode = "201", description = "The waste record was created",
+            content = @Content(schema = @Schema(implementation = WasteRecordResource.class)))
     public ResponseEntity<?> reportWaste(Authentication authentication, @Valid @RequestBody ReportWasteResource resource) {
         var userId = iam.fetchUserIdByEmail(authentication.getName()).orElseThrow();
         var result = commandService.handle(WasteRecordCommandFromResourceAssembler.toCommandFromResource(userId, resource));

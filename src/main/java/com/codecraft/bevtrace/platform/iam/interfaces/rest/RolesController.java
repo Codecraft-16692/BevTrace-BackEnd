@@ -8,6 +8,9 @@ import com.codecraft.bevtrace.platform.iam.interfaces.rest.transform.RoleResourc
 import com.codecraft.bevtrace.platform.shared.application.result.ApplicationError;
 import com.codecraft.bevtrace.platform.shared.interfaces.rest.transform.ErrorResponseAssembler;
 import io.swagger.v3.oas.annotations.Operation;
+import io.swagger.v3.oas.annotations.media.Content;
+import io.swagger.v3.oas.annotations.media.Schema;
+import io.swagger.v3.oas.annotations.responses.ApiResponse;
 import io.swagger.v3.oas.annotations.tags.Tag;
 import org.springframework.http.ResponseEntity;
 import org.springframework.security.access.prepost.PreAuthorize;
@@ -28,7 +31,7 @@ import static org.springframework.http.MediaType.APPLICATION_JSON_VALUE;
  */
 @RestController
 @RequestMapping(value = "/api/v1/roles", produces = APPLICATION_JSON_VALUE)
-@Tag(name = "Roles", description = "Roles of the iam context")
+@Tag(name = "IAM - Roles", description = "Roles that define what each user can do.")
 public class RolesController {
 
     private final RoleQueryService queryService;
@@ -52,6 +55,8 @@ public class RolesController {
 
     @GetMapping("/{id}")
     @Operation(summary = "Get a role by id")
+    @ApiResponse(responseCode = "200", description = "The role was found",
+            content = @Content(schema = @Schema(implementation = RoleResource.class)))
     public ResponseEntity<?> getById(@PathVariable Long id) {
         return queryService.handle(new GetRoleByIdQuery(id))
                 .<ResponseEntity<?>>map(e -> ResponseEntity.ok(RoleResourceFromEntityAssembler.toResourceFromEntity(e)))

@@ -17,6 +17,9 @@ import org.springframework.http.HttpStatus;
 import org.springframework.web.bind.annotation.PostMapping;
 import org.springframework.web.bind.annotation.RequestBody;
 import io.swagger.v3.oas.annotations.Operation;
+import io.swagger.v3.oas.annotations.media.Content;
+import io.swagger.v3.oas.annotations.media.Schema;
+import io.swagger.v3.oas.annotations.responses.ApiResponse;
 import io.swagger.v3.oas.annotations.tags.Tag;
 import org.springframework.http.ResponseEntity;
 import org.springframework.security.access.prepost.PreAuthorize;
@@ -36,8 +39,8 @@ import static org.springframework.http.MediaType.APPLICATION_JSON_VALUE;
  * Endpoints of the traceability logs resource.
  */
 @RestController
-@RequestMapping(value = "/api/v1/logs", produces = APPLICATION_JSON_VALUE)
-@Tag(name = "TraceabilityLogs", description = "Traceability Logs of the traceability context")
+@RequestMapping(value = "/api/v1/traceability-logs", produces = APPLICATION_JSON_VALUE)
+@Tag(name = "Traceability - Traceability Logs", description = "Traceability history of each dispatched batch.")
 public class TraceabilityLogsController {
 
     private final TraceabilityLogQueryService queryService;
@@ -66,6 +69,8 @@ public class TraceabilityLogsController {
     @PreAuthorize("isAuthenticated()")
     @GetMapping("/{id}")
     @Operation(summary = "Get a traceability log by id")
+    @ApiResponse(responseCode = "200", description = "The traceability log was found",
+            content = @Content(schema = @Schema(implementation = TraceabilityLogResource.class)))
     public ResponseEntity<?> getById(@PathVariable Long id) {
         return queryService.handle(new GetTraceabilityLogByIdQuery(id))
                 .<ResponseEntity<?>>map(e -> ResponseEntity.ok(TraceabilityLogResourceFromEntityAssembler.toResourceFromEntity(e)))
@@ -76,6 +81,8 @@ public class TraceabilityLogsController {
     @PreAuthorize("isAuthenticated()")
     @PostMapping("/{id}/deliveries")
     @Operation(summary = "Confirm the delivery", description = "Completes the log and closes the dispatch order.")
+    @ApiResponse(responseCode = "200", description = "The operation was applied; returns the updated traceability log",
+            content = @Content(schema = @Schema(implementation = TraceabilityLogResource.class)))
     public ResponseEntity<?> confirmDelivery(@PathVariable Long id, @Valid @RequestBody ConfirmDeliveryResource resource) {
         var result = commandService.handle(TraceabilityLogCommandFromResourceAssembler.toCommandFromResource(id, resource));
         return ResponseEntityAssembler.toResponseEntityFromResult(result,
@@ -85,6 +92,8 @@ public class TraceabilityLogsController {
     @PreAuthorize("isAuthenticated()")
     @PostMapping("/{id}/rejections")
     @Operation(summary = "Register a rejected delivery", description = "The shipment stays open.")
+    @ApiResponse(responseCode = "200", description = "The operation was applied; returns the updated traceability log",
+            content = @Content(schema = @Schema(implementation = TraceabilityLogResource.class)))
     public ResponseEntity<?> rejectDelivery(@PathVariable Long id, @Valid @RequestBody RejectDeliveryResource resource) {
         var result = commandService.handle(TraceabilityLogCommandFromResourceAssembler.toCommandFromResource(id, resource));
         return ResponseEntityAssembler.toResponseEntityFromResult(result,

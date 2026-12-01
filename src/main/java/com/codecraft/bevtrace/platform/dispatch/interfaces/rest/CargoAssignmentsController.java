@@ -8,6 +8,9 @@ import com.codecraft.bevtrace.platform.dispatch.interfaces.rest.transform.CargoA
 import com.codecraft.bevtrace.platform.shared.application.result.ApplicationError;
 import com.codecraft.bevtrace.platform.shared.interfaces.rest.transform.ErrorResponseAssembler;
 import io.swagger.v3.oas.annotations.Operation;
+import io.swagger.v3.oas.annotations.media.Content;
+import io.swagger.v3.oas.annotations.media.Schema;
+import io.swagger.v3.oas.annotations.responses.ApiResponse;
 import io.swagger.v3.oas.annotations.tags.Tag;
 import org.springframework.http.ResponseEntity;
 import org.springframework.security.access.prepost.PreAuthorize;
@@ -28,7 +31,7 @@ import static org.springframework.http.MediaType.APPLICATION_JSON_VALUE;
  */
 @RestController
 @RequestMapping(value = "/api/v1/cargo-assignments", produces = APPLICATION_JSON_VALUE)
-@Tag(name = "CargoAssignments", description = "Cargo Assignments of the dispatch context")
+@Tag(name = "Dispatch - Cargo Assignments", description = "Batches and units loaded in each dispatch order.")
 public class CargoAssignmentsController {
 
     private final CargoAssignmentQueryService queryService;
@@ -54,6 +57,8 @@ public class CargoAssignmentsController {
     @PreAuthorize("isAuthenticated()")
     @GetMapping("/{id}")
     @Operation(summary = "Get a cargo assignment by id")
+    @ApiResponse(responseCode = "200", description = "The cargo assignment was found",
+            content = @Content(schema = @Schema(implementation = CargoAssignmentResource.class)))
     public ResponseEntity<?> getById(@PathVariable Long id) {
         return queryService.handle(new GetCargoAssignmentByIdQuery(id))
                 .<ResponseEntity<?>>map(e -> ResponseEntity.ok(CargoAssignmentResourceFromEntityAssembler.toResourceFromEntity(e)))

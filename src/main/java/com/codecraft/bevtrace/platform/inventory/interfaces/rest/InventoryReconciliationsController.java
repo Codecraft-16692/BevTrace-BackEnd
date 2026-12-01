@@ -19,6 +19,9 @@ import com.codecraft.bevtrace.platform.inventory.application.commandservices.Inv
 import com.codecraft.bevtrace.platform.inventory.interfaces.rest.resources.RunReconciliationResource;
 import com.codecraft.bevtrace.platform.inventory.interfaces.rest.transform.InventoryReconciliationCommandFromResourceAssembler;
 import io.swagger.v3.oas.annotations.Operation;
+import io.swagger.v3.oas.annotations.media.Content;
+import io.swagger.v3.oas.annotations.media.Schema;
+import io.swagger.v3.oas.annotations.responses.ApiResponse;
 import io.swagger.v3.oas.annotations.tags.Tag;
 import org.springframework.http.ResponseEntity;
 import org.springframework.security.access.prepost.PreAuthorize;
@@ -38,8 +41,8 @@ import static org.springframework.http.MediaType.APPLICATION_JSON_VALUE;
  * Endpoints of the inventory reconciliations resource.
  */
 @RestController
-@RequestMapping(value = "/api/v1/reconciliations", produces = APPLICATION_JSON_VALUE)
-@Tag(name = "InventoryReconciliations", description = "Inventory Reconciliations of the inventory context")
+@RequestMapping(value = "/api/v1/inventory-reconciliations", produces = APPLICATION_JSON_VALUE)
+@Tag(name = "Inventory - Inventory Reconciliations", description = "Physical counts compared with the system stock.")
 public class InventoryReconciliationsController {
 
     private final InventoryReconciliationQueryService queryService;
@@ -68,7 +71,9 @@ public class InventoryReconciliationsController {
 
     @PreAuthorize("isAuthenticated()")
     @GetMapping("/{id}")
-    @Operation(summary = "Get a inventory reconciliation by id")
+    @Operation(summary = "Get an inventory reconciliation by id")
+    @ApiResponse(responseCode = "200", description = "The inventory reconciliation was found",
+            content = @Content(schema = @Schema(implementation = InventoryReconciliationResource.class)))
     public ResponseEntity<?> getById(@PathVariable Long id) {
         return queryService.handle(new GetInventoryReconciliationByIdQuery(id))
                 .<ResponseEntity<?>>map(e -> ResponseEntity.ok(InventoryReconciliationResourceFromEntityAssembler.toResourceFromEntity(e)))
@@ -79,6 +84,8 @@ public class InventoryReconciliationsController {
     @PreAuthorize("isAuthenticated()")
     @PostMapping
     @Operation(summary = "Run a physical reconciliation")
+    @ApiResponse(responseCode = "201", description = "The inventory reconciliation was created",
+            content = @Content(schema = @Schema(implementation = InventoryReconciliationResource.class)))
     public ResponseEntity<?> run(Authentication authentication, @Valid @RequestBody RunReconciliationResource resource) {
         var userId = iam.fetchUserIdByEmail(authentication.getName()).orElseThrow();
         var result = commandService.handle(
@@ -90,6 +97,8 @@ public class InventoryReconciliationsController {
     @PreAuthorize("hasAnyAuthority('ROLE_ADMIN', 'ROLE_LOGISTICS_MANAGER')")
     @PostMapping("/{id}/confirmations")
     @Operation(summary = "Confirm a reconciliation", description = "Fails while discrepancies are open.")
+    @ApiResponse(responseCode = "200", description = "The operation was applied; returns the updated inventory reconciliation",
+            content = @Content(schema = @Schema(implementation = InventoryReconciliationResource.class)))
     public ResponseEntity<?> confirm(Authentication authentication, @PathVariable Long id) {
         var userId = iam.fetchUserIdByEmail(authentication.getName()).orElseThrow();
         var result = commandService.handle(
