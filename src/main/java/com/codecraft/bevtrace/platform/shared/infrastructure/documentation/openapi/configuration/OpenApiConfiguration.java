@@ -24,18 +24,27 @@ public class OpenApiConfiguration {
 
             ## How to use this API
             1. **Sign in** with `POST /api/v1/authentication/tokens` (section *IAM - Authentication*) and copy the `token` of the response.
+
             2. Press **Authorize** and paste the token. Every protected endpoint sends it as `Authorization: Bearer <token>`.
+
             3. Endpoints without a lock are public: sign in, sign up, roles and subscription plans.
 
             ## Conventions
             - Resources are plural nouns (`/batches`, `/dispatch-orders`) and every route starts with `/api/v1`.
-            - Actions on a resource are sub-resources: `POST` for commands (for example `POST /dispatch-orders/{id}/departures`) and `PATCH` when the action only changes one field (for example `PATCH /notifications/{id}/read-receipts`).
+
+            - Commands on a resource are sub-resources created with `POST`, for example `POST /dispatch-orders/{id}/departures`.
+
+            - Actions that only change one field use `PATCH`, for example `PATCH /notifications/{id}/read-receipts`.
+
             - List endpoints accept `?field=value` filters plus `_sort`, `_order` and `_limit`.
+
             - Dates use ISO-8601: `yyyy-MM-dd` for days and UTC instants for moments.
 
             ## Roles
             - `ROLE_ADMIN`: full access.
+
             - `ROLE_LOGISTICS_MANAGER`: plans dispatches and manages products, announced batches and alert rules.
+
             - `ROLE_WAREHOUSE_OPERATOR`: validates the cargo loaded in the vehicles. Any signed-in user can also receive batches and report waste.
 
             ## Errors
