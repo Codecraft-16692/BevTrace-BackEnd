@@ -16,6 +16,9 @@ import org.springframework.http.HttpStatus;
 import org.springframework.web.bind.annotation.PostMapping;
 import org.springframework.web.bind.annotation.RequestBody;
 import io.swagger.v3.oas.annotations.Operation;
+import io.swagger.v3.oas.annotations.media.Content;
+import io.swagger.v3.oas.annotations.media.Schema;
+import io.swagger.v3.oas.annotations.responses.ApiResponse;
 import io.swagger.v3.oas.annotations.tags.Tag;
 import org.springframework.http.ResponseEntity;
 import org.springframework.security.access.prepost.PreAuthorize;
@@ -36,7 +39,7 @@ import static org.springframework.http.MediaType.APPLICATION_JSON_VALUE;
  */
 @RestController
 @RequestMapping(value = "/api/v1/products", produces = APPLICATION_JSON_VALUE)
-@Tag(name = "Products", description = "Products of the inventory context")
+@Tag(name = "Inventory - Products", description = "Catalogue of beverages handled by the warehouse.")
 public class ProductsController {
 
     private final ProductQueryService queryService;
@@ -51,6 +54,8 @@ public class ProductsController {
     @PostMapping
     @Operation(summary = "Add a product to the catalogue",
             description = "The logistics manager registers the products manually; stock only appears when batches are received.")
+    @ApiResponse(responseCode = "201", description = "The product was created",
+            content = @Content(schema = @Schema(implementation = ProductResource.class)))
     public ResponseEntity<?> register(@Valid @RequestBody RegisterProductResource resource) {
         var command = new RegisterProductCommand(resource.skuCode(), resource.name(), resource.category(),
                 resource.volumeMl(), resource.packagingType());
@@ -75,6 +80,8 @@ public class ProductsController {
     @PreAuthorize("isAuthenticated()")
     @GetMapping("/{id}")
     @Operation(summary = "Get a product by id")
+    @ApiResponse(responseCode = "200", description = "The product was found",
+            content = @Content(schema = @Schema(implementation = ProductResource.class)))
     public ResponseEntity<?> getById(@PathVariable Long id) {
         return queryService.handle(new GetProductByIdQuery(id))
                 .<ResponseEntity<?>>map(e -> ResponseEntity.ok(ProductResourceFromEntityAssembler.toResourceFromEntity(e)))

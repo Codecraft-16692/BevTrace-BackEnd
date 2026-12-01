@@ -17,6 +17,9 @@ import org.springframework.security.core.Authentication;
 import com.codecraft.bevtrace.platform.incident.interfaces.rest.transform.IncidentCommandFromResourceAssembler;
 import com.codecraft.bevtrace.platform.incident.application.commandservices.NotificationCommandService;
 import io.swagger.v3.oas.annotations.Operation;
+import io.swagger.v3.oas.annotations.media.Content;
+import io.swagger.v3.oas.annotations.media.Schema;
+import io.swagger.v3.oas.annotations.responses.ApiResponse;
 import io.swagger.v3.oas.annotations.tags.Tag;
 import org.springframework.http.ResponseEntity;
 import org.springframework.security.access.prepost.PreAuthorize;
@@ -37,7 +40,7 @@ import static org.springframework.http.MediaType.APPLICATION_JSON_VALUE;
  */
 @RestController
 @RequestMapping(value = "/api/v1/notifications", produces = APPLICATION_JSON_VALUE)
-@Tag(name = "Notifications", description = "Notifications of the incident context")
+@Tag(name = "Incident - Notifications", description = "Notifications sent to users when an incident is raised.")
 public class NotificationsController {
 
     private final NotificationQueryService queryService;
@@ -69,6 +72,8 @@ public class NotificationsController {
     @PreAuthorize("isAuthenticated()")
     @GetMapping("/{id}")
     @Operation(summary = "Get a notification by id")
+    @ApiResponse(responseCode = "200", description = "The notification was found",
+            content = @Content(schema = @Schema(implementation = NotificationResource.class)))
     public ResponseEntity<?> getById(@PathVariable Long id, Authentication authentication) {
         return queryService.handle(new GetNotificationByIdQuery(id))
                 .filter(n -> isAdmin(authentication) || authentication.getAuthorities().stream()
@@ -81,6 +86,8 @@ public class NotificationsController {
     @PreAuthorize("isAuthenticated()")
     @PatchMapping("/{id}/read-receipts")
     @Operation(summary = "Mark a notification as read")
+    @ApiResponse(responseCode = "200", description = "The operation was applied; returns the updated notification",
+            content = @Content(schema = @Schema(implementation = NotificationResource.class)))
     public ResponseEntity<?> markRead(@PathVariable Long id) {
         var result = commandService.handle(IncidentCommandFromResourceAssembler.toMarkReadCommand(id));
         return ResponseEntityAssembler.toResponseEntityFromResult(result,

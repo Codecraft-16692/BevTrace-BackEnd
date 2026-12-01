@@ -19,6 +19,9 @@ import com.codecraft.bevtrace.platform.inventory.application.commandservices.Inv
 import com.codecraft.bevtrace.platform.inventory.interfaces.rest.resources.ResolveDiscrepancyResource;
 import com.codecraft.bevtrace.platform.inventory.interfaces.rest.transform.InventoryDiscrepancyCommandFromResourceAssembler;
 import io.swagger.v3.oas.annotations.Operation;
+import io.swagger.v3.oas.annotations.media.Content;
+import io.swagger.v3.oas.annotations.media.Schema;
+import io.swagger.v3.oas.annotations.responses.ApiResponse;
 import io.swagger.v3.oas.annotations.tags.Tag;
 import org.springframework.http.ResponseEntity;
 import org.springframework.security.access.prepost.PreAuthorize;
@@ -38,8 +41,8 @@ import static org.springframework.http.MediaType.APPLICATION_JSON_VALUE;
  * Endpoints of the inventory discrepancies resource.
  */
 @RestController
-@RequestMapping(value = "/api/v1/discrepancies", produces = APPLICATION_JSON_VALUE)
-@Tag(name = "InventoryDiscrepancies", description = "Inventory Discrepancies of the inventory context")
+@RequestMapping(value = "/api/v1/inventory-discrepancies", produces = APPLICATION_JSON_VALUE)
+@Tag(name = "Inventory - Inventory Discrepancies", description = "Differences between the physical count and the system stock.")
 public class InventoryDiscrepanciesController {
 
     private final InventoryDiscrepancyQueryService queryService;
@@ -67,6 +70,8 @@ public class InventoryDiscrepanciesController {
     @PreAuthorize("isAuthenticated()")
     @GetMapping("/{id}")
     @Operation(summary = "Get a inventory discrepancy by id")
+    @ApiResponse(responseCode = "200", description = "The inventory discrepancy was found",
+            content = @Content(schema = @Schema(implementation = InventoryDiscrepancyResource.class)))
     public ResponseEntity<?> getById(@PathVariable Long id) {
         return queryService.handle(new GetInventoryDiscrepancyByIdQuery(id))
                 .<ResponseEntity<?>>map(e -> ResponseEntity.ok(InventoryDiscrepancyResourceFromEntityAssembler.toResourceFromEntity(e)))
@@ -77,6 +82,8 @@ public class InventoryDiscrepanciesController {
     @PreAuthorize("hasAnyAuthority('ROLE_ADMIN', 'ROLE_LOGISTICS_MANAGER')")
     @PostMapping("/{id}/resolutions")
     @Operation(summary = "Resolve a discrepancy", description = "Adjusts the batch stock to the counted units.")
+    @ApiResponse(responseCode = "200", description = "The operation was applied; returns the updated inventory discrepancy",
+            content = @Content(schema = @Schema(implementation = InventoryDiscrepancyResource.class)))
     public ResponseEntity<?> resolve(@PathVariable Long id, @Valid @RequestBody ResolveDiscrepancyResource resource) {
         var result = commandService.handle(
                 InventoryDiscrepancyCommandFromResourceAssembler.toCommandFromResource(id, resource));

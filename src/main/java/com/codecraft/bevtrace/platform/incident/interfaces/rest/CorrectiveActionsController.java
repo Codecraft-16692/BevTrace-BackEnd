@@ -8,6 +8,9 @@ import com.codecraft.bevtrace.platform.incident.interfaces.rest.transform.Correc
 import com.codecraft.bevtrace.platform.shared.application.result.ApplicationError;
 import com.codecraft.bevtrace.platform.shared.interfaces.rest.transform.ErrorResponseAssembler;
 import io.swagger.v3.oas.annotations.Operation;
+import io.swagger.v3.oas.annotations.media.Content;
+import io.swagger.v3.oas.annotations.media.Schema;
+import io.swagger.v3.oas.annotations.responses.ApiResponse;
 import io.swagger.v3.oas.annotations.tags.Tag;
 import org.springframework.http.ResponseEntity;
 import org.springframework.security.access.prepost.PreAuthorize;
@@ -28,7 +31,7 @@ import static org.springframework.http.MediaType.APPLICATION_JSON_VALUE;
  */
 @RestController
 @RequestMapping(value = "/api/v1/corrective-actions", produces = APPLICATION_JSON_VALUE)
-@Tag(name = "CorrectiveActions", description = "Corrective Actions of the incident context")
+@Tag(name = "Incident - Corrective Actions", description = "Actions registered to correct an incident.")
 public class CorrectiveActionsController {
 
     private final CorrectiveActionQueryService queryService;
@@ -54,6 +57,8 @@ public class CorrectiveActionsController {
     @PreAuthorize("isAuthenticated()")
     @GetMapping("/{id}")
     @Operation(summary = "Get a corrective action by id")
+    @ApiResponse(responseCode = "200", description = "The corrective action was found",
+            content = @Content(schema = @Schema(implementation = CorrectiveActionResource.class)))
     public ResponseEntity<?> getById(@PathVariable Long id) {
         return queryService.handle(new GetCorrectiveActionByIdQuery(id))
                 .<ResponseEntity<?>>map(e -> ResponseEntity.ok(CorrectiveActionResourceFromEntityAssembler.toResourceFromEntity(e)))

@@ -3,6 +3,7 @@ package com.codecraft.bevtrace.platform.incident.interfaces.rest;
 import com.codecraft.bevtrace.platform.incident.application.queryservices.IncidentRecordQueryService;
 import com.codecraft.bevtrace.platform.incident.domain.model.queries.GetIncidentRecordByIdQuery;
 import com.codecraft.bevtrace.platform.incident.domain.model.queries.GetAllIncidentRecordsQuery;
+import com.codecraft.bevtrace.platform.incident.interfaces.rest.resources.CorrectiveActionResource;
 import com.codecraft.bevtrace.platform.incident.interfaces.rest.resources.IncidentRecordResource;
 import com.codecraft.bevtrace.platform.incident.interfaces.rest.transform.IncidentRecordResourceFromEntityAssembler;
 import com.codecraft.bevtrace.platform.shared.application.result.ApplicationError;
@@ -23,6 +24,9 @@ import com.codecraft.bevtrace.platform.incident.interfaces.rest.transform.Correc
 import com.codecraft.bevtrace.platform.iam.interfaces.acl.IamContextFacade;
 import com.codecraft.bevtrace.platform.shared.application.result.Result;
 import io.swagger.v3.oas.annotations.Operation;
+import io.swagger.v3.oas.annotations.media.Content;
+import io.swagger.v3.oas.annotations.media.Schema;
+import io.swagger.v3.oas.annotations.responses.ApiResponse;
 import io.swagger.v3.oas.annotations.tags.Tag;
 import org.springframework.http.ResponseEntity;
 import org.springframework.security.access.prepost.PreAuthorize;
@@ -43,7 +47,7 @@ import static org.springframework.http.MediaType.APPLICATION_JSON_VALUE;
  */
 @RestController
 @RequestMapping(value = "/api/v1/incidents", produces = APPLICATION_JSON_VALUE)
-@Tag(name = "Incidents", description = "Incidents of the incident context")
+@Tag(name = "Incident - Incidents", description = "Anomalies detected in transit: detection, acknowledgment, corrective actions and resolution.")
 public class IncidentsController {
 
     private final IncidentRecordQueryService queryService;
@@ -76,6 +80,8 @@ public class IncidentsController {
     @PreAuthorize("isAuthenticated()")
     @GetMapping("/{id}")
     @Operation(summary = "Get a incident record by id")
+    @ApiResponse(responseCode = "200", description = "The incident record was found",
+            content = @Content(schema = @Schema(implementation = IncidentRecordResource.class)))
     public ResponseEntity<?> getById(@PathVariable Long id) {
         return queryService.handle(new GetIncidentRecordByIdQuery(id))
                 .<ResponseEntity<?>>map(e -> ResponseEntity.ok(IncidentRecordResourceFromEntityAssembler.toResourceFromEntity(e)))
@@ -87,6 +93,8 @@ public class IncidentsController {
     @PostMapping("/detections")
     @Operation(summary = "Run the anomaly detection now",
             description = "Evaluates the active rules on every shipment in transit.")
+    @ApiResponse(responseCode = "200", description = "Detection finished; returns how many incidents were created or reopened",
+            content = @Content(schema = @Schema(implementation = DetectionResource.class)))
     public ResponseEntity<?> detect() {
         var result = commandService.handle(IncidentCommandFromResourceAssembler.toDetectCommand());
         return ResponseEntityAssembler.toResponseEntityFromResult(result,
@@ -96,6 +104,8 @@ public class IncidentsController {
     @PreAuthorize("isAuthenticated()")
     @PostMapping("/{id}/acknowledgments")
     @Operation(summary = "Acknowledge an open incident")
+    @ApiResponse(responseCode = "200", description = "The operation was applied; returns the updated incident record",
+            content = @Content(schema = @Schema(implementation = IncidentRecordResource.class)))
     public ResponseEntity<?> acknowledge(@PathVariable Long id, Authentication authentication) {
         var userId = iam.fetchUserIdByEmail(authentication.getName()).orElseThrow();
         var result = commandService.handle(IncidentCommandFromResourceAssembler.toAcknowledgeCommand(id, userId));
@@ -106,6 +116,8 @@ public class IncidentsController {
     @PreAuthorize("isAuthenticated()")
     @PostMapping("/{id}/corrective-actions")
     @Operation(summary = "Register a corrective action")
+    @ApiResponse(responseCode = "201", description = "The corrective action was created",
+            content = @Content(schema = @Schema(implementation = CorrectiveActionResource.class)))
     public ResponseEntity<?> registerAction(@PathVariable Long id, Authentication authentication,
                                             @Valid @RequestBody RegisterCorrectiveActionResource resource) {
         var userId = iam.fetchUserIdByEmail(authentication.getName()).orElseThrow();
@@ -118,6 +130,8 @@ public class IncidentsController {
     @PreAuthorize("isAuthenticated()")
     @PostMapping("/{id}/resolutions")
     @Operation(summary = "Resolve an incident", description = "Needs at least one corrective action.")
+    @ApiResponse(responseCode = "200", description = "The operation was applied; returns the updated incident record",
+            content = @Content(schema = @Schema(implementation = IncidentRecordResource.class)))
     public ResponseEntity<?> resolve(@PathVariable Long id) {
         var result = commandService.handle(IncidentCommandFromResourceAssembler.toResolveCommand(id));
         return ResponseEntityAssembler.toResponseEntityFromResult(result,
