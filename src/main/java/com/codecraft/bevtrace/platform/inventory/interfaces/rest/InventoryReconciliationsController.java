@@ -71,7 +71,7 @@ public class InventoryReconciliationsController {
 
     @PreAuthorize("isAuthenticated()")
     @GetMapping("/{id}")
-    @Operation(summary = "Get a inventory reconciliation by id")
+    @Operation(summary = "Get an inventory reconciliation by id")
     @ApiResponse(responseCode = "200", description = "The inventory reconciliation was found",
             content = @Content(schema = @Schema(implementation = InventoryReconciliationResource.class)))
     public ResponseEntity<?> getById(@PathVariable Long id) {

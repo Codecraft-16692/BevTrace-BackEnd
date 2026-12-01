@@ -69,7 +69,7 @@ public class InventoryDiscrepanciesController {
 
     @PreAuthorize("isAuthenticated()")
     @GetMapping("/{id}")
-    @Operation(summary = "Get a inventory discrepancy by id")
+    @Operation(summary = "Get an inventory discrepancy by id")
     @ApiResponse(responseCode = "200", description = "The inventory discrepancy was found",
             content = @Content(schema = @Schema(implementation = InventoryDiscrepancyResource.class)))
     public ResponseEntity<?> getById(@PathVariable Long id) {

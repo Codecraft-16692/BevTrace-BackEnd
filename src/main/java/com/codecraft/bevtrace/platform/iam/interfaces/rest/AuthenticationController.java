@@ -37,7 +37,7 @@ public class AuthenticationController {
 
     @PostMapping("/tokens")
     @Operation(summary = "Sign in", description = "Authenticates a user and returns a JWT to send as Bearer token.")
-    @ApiResponse(responseCode = "200", description = "The operation was applied; returns the updated authenticated user",
+    @ApiResponse(responseCode = "200", description = "The user was signed in; returns the user and its JWT",
             content = @Content(schema = @Schema(implementation = AuthenticatedUserResource.class)))
     public ResponseEntity<?> signIn(@Valid @RequestBody SignInResource resource) {
         var result = userCommandService.handle(UserCommandFromResourceAssembler.toCommandFromResource(resource));

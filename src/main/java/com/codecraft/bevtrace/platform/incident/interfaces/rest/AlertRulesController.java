@@ -69,7 +69,7 @@ public class AlertRulesController {
 
     @PreAuthorize("isAuthenticated()")
     @GetMapping("/{id}")
-    @Operation(summary = "Get a alert rule by id")
+    @Operation(summary = "Get an alert rule by id")
     @ApiResponse(responseCode = "200", description = "The alert rule was found",
             content = @Content(schema = @Schema(implementation = AlertRuleResource.class)))
     public ResponseEntity<?> getById(@PathVariable Long id) {
