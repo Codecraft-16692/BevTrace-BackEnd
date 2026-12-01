@@ -104,7 +104,7 @@ public class UsersController {
     @Operation(summary = "Grant a permission to a user",
             description = "Grants the role and enables the account. The logistics manager can only grant the "
                     + "warehouse operator role; the administrator can grant any role.")
-    @ApiResponse(responseCode = "201", description = "The user was created",
+    @ApiResponse(responseCode = "201", description = "The permission was granted; returns the updated user",
             content = @Content(schema = @Schema(implementation = UserResource.class)))
     public ResponseEntity<?> grantPermission(@AuthenticationPrincipal UserDetailsImpl actor, Authentication authentication,
                                              @PathVariable Long id, @Valid @RequestBody GrantPermissionResource resource) {
@@ -118,7 +118,7 @@ public class UsersController {
     @PostMapping("/{id}/revocations")
     @Operation(summary = "Revoke the access of a user",
             description = "Disables the account. A permission has to be granted again to re-enable it.")
-    @ApiResponse(responseCode = "201", description = "The user was created",
+    @ApiResponse(responseCode = "201", description = "The access was revoked; returns the updated user",
             content = @Content(schema = @Schema(implementation = UserResource.class)))
     public ResponseEntity<?> revokeAccess(@AuthenticationPrincipal UserDetailsImpl actor, Authentication authentication,
                                           @PathVariable Long id) {
