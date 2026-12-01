@@ -4,6 +4,7 @@ import com.codecraft.bevtrace.platform.iam.application.commandservices.UserComma
 import com.codecraft.bevtrace.platform.iam.application.queryservices.UserQueryService;
 import com.codecraft.bevtrace.platform.iam.infrastructure.authorization.sfs.model.UserDetailsImpl;
 import com.codecraft.bevtrace.platform.iam.interfaces.rest.resources.GrantPermissionResource;
+import com.codecraft.bevtrace.platform.iam.interfaces.rest.resources.SignUpResource;
 import com.codecraft.bevtrace.platform.iam.interfaces.rest.transform.UserCommandFromResourceAssembler;
 import com.codecraft.bevtrace.platform.shared.interfaces.rest.transform.ResponseEntityAssembler;
 import jakarta.validation.Valid;
@@ -86,6 +87,16 @@ public class UsersController {
                 .<ResponseEntity<?>>map(e -> ResponseEntity.ok(UserResourceFromEntityAssembler.toResourceFromEntity(e)))
                 .orElseGet(() -> ErrorResponseAssembler.toErrorResponseFromApplicationError(
                         ApplicationError.notFound("User", id)));
+    }
+
+    @PostMapping
+    @Operation(summary = "Register a user", description = "Public sign-up. Administrators cannot self-register.")
+    @ApiResponse(responseCode = "201", description = "The user was created",
+            content = @Content(schema = @Schema(implementation = UserResource.class)))
+    public ResponseEntity<?> signUp(@Valid @RequestBody SignUpResource resource) {
+        var result = commandService.handle(UserCommandFromResourceAssembler.toCommandFromResource(resource));
+        return ResponseEntityAssembler.toResponseEntityFromResult(result,
+                UserResourceFromEntityAssembler::toResourceFromEntity, HttpStatus.CREATED);
     }
 
     @PreAuthorize(MANAGEMENT)

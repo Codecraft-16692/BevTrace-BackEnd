@@ -7,9 +7,9 @@ Generated from the controllers by `tools/generate_docs.py`. Base path `/api/v1`.
 | Method | Path | Access | Summary |
 |---|---|---|---|
 | POST | `/api/v1/authentication/tokens` | public | Sign in |
-| POST | `/api/v1/authentication/registrations` | public | Register a user |
 | GET | `/api/v1/roles` | public | List roles |
 | GET | `/api/v1/roles/{id}` | public | Get a role by id |
+| POST | `/api/v1/users` | public | Register a user |
 | GET | `/api/v1/users` | ROLE_ADMIN, ROLE_LOGISTICS_MANAGER | List users |
 | GET | `/api/v1/users/{id}` | ROLE_ADMIN, ROLE_LOGISTICS_MANAGER | Get a user by id |
 | POST | `/api/v1/users/{id}/permissions` | ROLE_ADMIN, ROLE_LOGISTICS_MANAGER | Grant a permission (role) to a user and enable the account |
