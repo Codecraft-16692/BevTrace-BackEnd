@@ -8,6 +8,9 @@ import com.codecraft.bevtrace.platform.traceability.interfaces.rest.transform.De
 import com.codecraft.bevtrace.platform.shared.application.result.ApplicationError;
 import com.codecraft.bevtrace.platform.shared.interfaces.rest.transform.ErrorResponseAssembler;
 import io.swagger.v3.oas.annotations.Operation;
+import io.swagger.v3.oas.annotations.media.Content;
+import io.swagger.v3.oas.annotations.media.Schema;
+import io.swagger.v3.oas.annotations.responses.ApiResponse;
 import io.swagger.v3.oas.annotations.tags.Tag;
 import org.springframework.http.ResponseEntity;
 import org.springframework.security.access.prepost.PreAuthorize;
@@ -28,7 +31,7 @@ import static org.springframework.http.MediaType.APPLICATION_JSON_VALUE;
  */
 @RestController
 @RequestMapping(value = "/api/v1/delivery-records", produces = APPLICATION_JSON_VALUE)
-@Tag(name = "DeliveryRecords", description = "Delivery Records of the traceability context")
+@Tag(name = "Traceability - Delivery Records", description = "Deliveries confirmed or rejected at the destination.")
 public class DeliveryRecordsController {
 
     private final DeliveryRecordQueryService queryService;
@@ -54,6 +57,8 @@ public class DeliveryRecordsController {
     @PreAuthorize("isAuthenticated()")
     @GetMapping("/{id}")
     @Operation(summary = "Get a delivery record by id")
+    @ApiResponse(responseCode = "200", description = "The delivery record was found",
+            content = @Content(schema = @Schema(implementation = DeliveryRecordResource.class)))
     public ResponseEntity<?> getById(@PathVariable Long id) {
         return queryService.handle(new GetDeliveryRecordByIdQuery(id))
                 .<ResponseEntity<?>>map(e -> ResponseEntity.ok(DeliveryRecordResourceFromEntityAssembler.toResourceFromEntity(e)))

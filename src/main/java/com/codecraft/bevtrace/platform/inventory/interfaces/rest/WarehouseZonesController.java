@@ -8,6 +8,9 @@ import com.codecraft.bevtrace.platform.inventory.interfaces.rest.transform.Wareh
 import com.codecraft.bevtrace.platform.shared.application.result.ApplicationError;
 import com.codecraft.bevtrace.platform.shared.interfaces.rest.transform.ErrorResponseAssembler;
 import io.swagger.v3.oas.annotations.Operation;
+import io.swagger.v3.oas.annotations.media.Content;
+import io.swagger.v3.oas.annotations.media.Schema;
+import io.swagger.v3.oas.annotations.responses.ApiResponse;
 import io.swagger.v3.oas.annotations.tags.Tag;
 import org.springframework.http.ResponseEntity;
 import org.springframework.security.access.prepost.PreAuthorize;
@@ -27,8 +30,8 @@ import static org.springframework.http.MediaType.APPLICATION_JSON_VALUE;
  * Endpoints of the warehouse zones resource.
  */
 @RestController
-@RequestMapping(value = "/api/v1/zones", produces = APPLICATION_JSON_VALUE)
-@Tag(name = "WarehouseZones", description = "Warehouse Zones of the inventory context")
+@RequestMapping(value = "/api/v1/warehouse-zones", produces = APPLICATION_JSON_VALUE)
+@Tag(name = "Inventory - Warehouse Zones", description = "Zones of the warehouse where the batches are stored.")
 public class WarehouseZonesController {
 
     private final WarehouseZoneQueryService queryService;
@@ -54,6 +57,8 @@ public class WarehouseZonesController {
     @PreAuthorize("isAuthenticated()")
     @GetMapping("/{id}")
     @Operation(summary = "Get a warehouse zone by id")
+    @ApiResponse(responseCode = "200", description = "The warehouse zone was found",
+            content = @Content(schema = @Schema(implementation = WarehouseZoneResource.class)))
     public ResponseEntity<?> getById(@PathVariable Long id) {
         return queryService.handle(new GetWarehouseZoneByIdQuery(id))
                 .<ResponseEntity<?>>map(e -> ResponseEntity.ok(WarehouseZoneResourceFromEntityAssembler.toResourceFromEntity(e)))

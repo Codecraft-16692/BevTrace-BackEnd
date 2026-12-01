@@ -24,6 +24,9 @@ import com.codecraft.bevtrace.platform.dispatch.interfaces.rest.transform.Dispat
 import com.codecraft.bevtrace.platform.shared.application.result.ApplicationError;
 import com.codecraft.bevtrace.platform.shared.interfaces.rest.transform.ErrorResponseAssembler;
 import io.swagger.v3.oas.annotations.Operation;
+import io.swagger.v3.oas.annotations.media.Content;
+import io.swagger.v3.oas.annotations.media.Schema;
+import io.swagger.v3.oas.annotations.responses.ApiResponse;
 import io.swagger.v3.oas.annotations.tags.Tag;
 import org.springframework.http.ResponseEntity;
 import org.springframework.security.access.prepost.PreAuthorize;
@@ -44,7 +47,7 @@ import static org.springframework.http.MediaType.APPLICATION_JSON_VALUE;
  */
 @RestController
 @RequestMapping(value = "/api/v1/dispatch-orders", produces = APPLICATION_JSON_VALUE)
-@Tag(name = "DispatchOrders", description = "Dispatch Orders of the dispatch context")
+@Tag(name = "Dispatch - Dispatch Orders", description = "Life cycle of a dispatch: scheduling, vehicle assignment, cargo validation, departure and cancellation.")
 public class DispatchOrdersController {
 
     private static final String MANAGER = "hasAnyAuthority('ROLE_ADMIN','ROLE_LOGISTICS_MANAGER')";
@@ -78,6 +81,8 @@ public class DispatchOrdersController {
     @PreAuthorize("isAuthenticated()")
     @GetMapping("/{id}")
     @Operation(summary = "Get a dispatch order by id")
+    @ApiResponse(responseCode = "200", description = "The dispatch order was found",
+            content = @Content(schema = @Schema(implementation = DispatchOrderResource.class)))
     public ResponseEntity<?> getById(@PathVariable Long id) {
         return queryService.handle(new GetDispatchOrderByIdQuery(id))
                 .<ResponseEntity<?>>map(e -> ResponseEntity.ok(DispatchOrderResourceFromEntityAssembler.toResourceFromEntity(e)))
@@ -88,6 +93,8 @@ public class DispatchOrdersController {
     @PreAuthorize(MANAGER)
     @PostMapping
     @Operation(summary = "Schedule a dispatch", description = "Checks the free stock of every batch.")
+    @ApiResponse(responseCode = "201", description = "The dispatch order was created",
+            content = @Content(schema = @Schema(implementation = DispatchOrderResource.class)))
     public ResponseEntity<?> schedule(Authentication authentication, @Valid @RequestBody ScheduleDispatchOrderResource resource) {
         var managerId = iam.fetchUserIdByEmail(authentication.getName()).orElseThrow();
         var result = commandService.handle(DispatchOrderCommandFromResourceAssembler.toCommandFromResource(managerId, resource));
@@ -98,6 +105,8 @@ public class DispatchOrdersController {
     @PreAuthorize(MANAGER)
     @PostMapping("/{id}/vehicle-assignments")
     @Operation(summary = "Assign a vehicle", description = "SCHEDULED -> AUTHORIZED; reserves the vehicle.")
+    @ApiResponse(responseCode = "200", description = "The operation was applied; returns the updated dispatch order",
+            content = @Content(schema = @Schema(implementation = DispatchOrderResource.class)))
     public ResponseEntity<?> assignVehicle(@PathVariable Long id, @Valid @RequestBody AssignVehicleResource resource) {
         var result = commandService.handle(DispatchOrderCommandFromResourceAssembler.toCommandFromResource(id, resource));
         return ok(result);
@@ -106,6 +115,8 @@ public class DispatchOrdersController {
     @PreAuthorize(OPERATOR)
     @PostMapping("/{id}/cargo-validations")
     @Operation(summary = "Validate the scanned pallets")
+    @ApiResponse(responseCode = "200", description = "The operation was applied; returns the updated dispatch order",
+            content = @Content(schema = @Schema(implementation = DispatchOrderResource.class)))
     public ResponseEntity<?> validateCargo(@PathVariable Long id, @Valid @RequestBody ValidateCargoResource resource) {
         return ok(commandService.handle(DispatchOrderCommandFromResourceAssembler.toCommandFromResource(id, resource)));
     }
@@ -113,6 +124,8 @@ public class DispatchOrdersController {
     @PreAuthorize(MANAGER)
     @PatchMapping("/{id}/priorities")
     @Operation(summary = "Change the priority of a pending dispatch")
+    @ApiResponse(responseCode = "200", description = "The operation was applied; returns the updated dispatch order",
+            content = @Content(schema = @Schema(implementation = DispatchOrderResource.class)))
     public ResponseEntity<?> changePriority(@PathVariable Long id, @Valid @RequestBody ChangeDispatchPriorityResource resource) {
         return ok(commandService.handle(DispatchOrderCommandFromResourceAssembler.toCommandFromResource(id, resource)));
     }
@@ -121,6 +134,8 @@ public class DispatchOrdersController {
     @PostMapping("/{id}/departures")
     @Operation(summary = "Register the departure",
             description = "AUTHORIZED -> IN_TRANSIT. Deducts the stock and starts the route traceability.")
+    @ApiResponse(responseCode = "200", description = "The operation was applied; returns the updated dispatch order",
+            content = @Content(schema = @Schema(implementation = DispatchOrderResource.class)))
     public ResponseEntity<?> depart(@PathVariable Long id) {
         return ok(commandService.handle(DispatchOrderCommandFromResourceAssembler.toDepartureCommand(id)));
     }
@@ -128,6 +143,8 @@ public class DispatchOrdersController {
     @PreAuthorize(MANAGER)
     @PostMapping("/{id}/cancellations")
     @Operation(summary = "Cancel a pending dispatch")
+    @ApiResponse(responseCode = "200", description = "The operation was applied; returns the updated dispatch order",
+            content = @Content(schema = @Schema(implementation = DispatchOrderResource.class)))
     public ResponseEntity<?> cancel(@PathVariable Long id) {
         return ok(commandService.handle(DispatchOrderCommandFromResourceAssembler.toCancelCommand(id)));
     }

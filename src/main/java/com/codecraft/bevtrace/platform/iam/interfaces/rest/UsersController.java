@@ -19,6 +19,9 @@ import com.codecraft.bevtrace.platform.iam.interfaces.rest.transform.UserResourc
 import com.codecraft.bevtrace.platform.shared.application.result.ApplicationError;
 import com.codecraft.bevtrace.platform.shared.interfaces.rest.transform.ErrorResponseAssembler;
 import io.swagger.v3.oas.annotations.Operation;
+import io.swagger.v3.oas.annotations.media.Content;
+import io.swagger.v3.oas.annotations.media.Schema;
+import io.swagger.v3.oas.annotations.responses.ApiResponse;
 import io.swagger.v3.oas.annotations.tags.Tag;
 import org.springframework.http.ResponseEntity;
 import org.springframework.security.access.prepost.PreAuthorize;
@@ -39,7 +42,7 @@ import static org.springframework.http.MediaType.APPLICATION_JSON_VALUE;
  */
 @RestController
 @RequestMapping(value = "/api/v1/users", produces = APPLICATION_JSON_VALUE)
-@Tag(name = "Users", description = "Users of the iam context")
+@Tag(name = "IAM - Users", description = "User accounts and the roles granted to them.")
 public class UsersController {
 
     private final UserQueryService queryService;
@@ -74,6 +77,8 @@ public class UsersController {
     @PreAuthorize(MANAGEMENT)
     @GetMapping("/{id}")
     @Operation(summary = "Get a user by id")
+    @ApiResponse(responseCode = "200", description = "The user was found",
+            content = @Content(schema = @Schema(implementation = UserResource.class)))
     public ResponseEntity<?> getById(@PathVariable Long id, Authentication authentication) {
         var query = new GetUserByIdQuery(id);
         var user = isAdmin(authentication) ? queryService.handle(query) : queryService.handleForManager(query);
@@ -88,6 +93,8 @@ public class UsersController {
     @Operation(summary = "Grant a permission to a user",
             description = "Grants the role and enables the account. The logistics manager can only grant the "
                     + "warehouse operator role; the administrator can grant any role.")
+    @ApiResponse(responseCode = "201", description = "The user was created",
+            content = @Content(schema = @Schema(implementation = UserResource.class)))
     public ResponseEntity<?> grantPermission(@AuthenticationPrincipal UserDetailsImpl actor, Authentication authentication,
                                              @PathVariable Long id, @Valid @RequestBody GrantPermissionResource resource) {
         var result = commandService.handle(UserCommandFromResourceAssembler.toCommandFromResource(
@@ -100,6 +107,8 @@ public class UsersController {
     @PostMapping("/{id}/revocations")
     @Operation(summary = "Revoke the access of a user",
             description = "Disables the account. A permission has to be granted again to re-enable it.")
+    @ApiResponse(responseCode = "201", description = "The user was created",
+            content = @Content(schema = @Schema(implementation = UserResource.class)))
     public ResponseEntity<?> revokeAccess(@AuthenticationPrincipal UserDetailsImpl actor, Authentication authentication,
                                           @PathVariable Long id) {
         var result = commandService.handle(UserCommandFromResourceAssembler.toRevokeCommand(

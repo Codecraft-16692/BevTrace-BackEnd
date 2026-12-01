@@ -1,5 +1,7 @@
 package com.codecraft.bevtrace.platform.dispatch.interfaces.rest.resources;
 
+import io.swagger.v3.oas.annotations.media.Schema;
+
 import com.codecraft.bevtrace.platform.dispatch.domain.model.valueobjects.DispatchPriority;
 import jakarta.validation.Valid;
 import jakarta.validation.constraints.Min;
@@ -12,5 +14,7 @@ import java.util.List;
 /**
  * Request body: DispatchItem.
  */
-public record DispatchItemResource(@NotNull Long batchId, @Min(1) int quantity) {
+@Schema(description = "Batch and units included in a dispatch order.")
+public record DispatchItemResource(@Schema(description = "Identifier of an available batch.", example = "1") @NotNull Long batchId,
+                                   @Schema(description = "Units to dispatch, at least 1 and not more than the batch stock.", example = "200") @Min(1) int quantity) {
 }

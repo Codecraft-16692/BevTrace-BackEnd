@@ -1,5 +1,7 @@
 package com.codecraft.bevtrace.platform.dispatch.interfaces.rest.resources;
 
+import io.swagger.v3.oas.annotations.media.Schema;
+
 import com.codecraft.bevtrace.platform.dispatch.domain.model.valueobjects.DispatchPriority;
 import jakarta.validation.Valid;
 import jakarta.validation.constraints.Min;
@@ -12,5 +14,6 @@ import java.util.List;
 /**
  * Request body: ValidateCargo.
  */
-public record ValidateCargoResource(@NotNull List<String> scannedPallets) {
+@Schema(description = "Pallets scanned while loading the vehicle.")
+public record ValidateCargoResource(@Schema(description = "Batch numbers read from the loaded pallets.") @NotNull List<String> scannedPallets) {
 }

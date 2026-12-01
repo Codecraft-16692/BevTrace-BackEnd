@@ -16,6 +16,9 @@ import com.codecraft.bevtrace.platform.telemetry.interfaces.rest.transform.Telem
 import com.codecraft.bevtrace.platform.telemetry.application.commandservices.LocationStreamCommandService;
 import com.codecraft.bevtrace.platform.telemetry.interfaces.rest.resources.RecordReadingResource;
 import io.swagger.v3.oas.annotations.Operation;
+import io.swagger.v3.oas.annotations.media.Content;
+import io.swagger.v3.oas.annotations.media.Schema;
+import io.swagger.v3.oas.annotations.responses.ApiResponse;
 import io.swagger.v3.oas.annotations.tags.Tag;
 import org.springframework.http.ResponseEntity;
 import org.springframework.security.access.prepost.PreAuthorize;
@@ -36,7 +39,7 @@ import static org.springframework.http.MediaType.APPLICATION_JSON_VALUE;
  */
 @RestController
 @RequestMapping(value = "/api/v1/location-streams", produces = APPLICATION_JSON_VALUE)
-@Tag(name = "LocationStreams", description = "Location Streams of the telemetry context")
+@Tag(name = "Telemetry - Location Streams", description = "GPS and temperature readings sent by the devices.")
 public class LocationStreamsController {
 
     private final LocationStreamQueryService queryService;
@@ -64,6 +67,8 @@ public class LocationStreamsController {
     @PreAuthorize("isAuthenticated()")
     @GetMapping("/{id}")
     @Operation(summary = "Get a location stream by id")
+    @ApiResponse(responseCode = "200", description = "The location stream was found",
+            content = @Content(schema = @Schema(implementation = LocationStreamResource.class)))
     public ResponseEntity<?> getById(@PathVariable Long id) {
         return queryService.handle(new GetLocationStreamByIdQuery(id))
                 .<ResponseEntity<?>>map(e -> ResponseEntity.ok(LocationStreamResourceFromEntityAssembler.toResourceFromEntity(e)))
@@ -76,6 +81,8 @@ public class LocationStreamsController {
     @Operation(summary = "Ingest a device reading",
             description = "Used by the IoT gateway (service account with the administrator role). Reconnects the device "
                     + "and moves the shipment it follows.")
+    @ApiResponse(responseCode = "201", description = "The location stream was created",
+            content = @Content(schema = @Schema(implementation = LocationStreamResource.class)))
     public ResponseEntity<?> ingest(@Valid @RequestBody RecordReadingResource resource) {
         var result = commandService.handle(TelemetryCommandFromResourceAssembler.toCommandFromResource(resource));
         return ResponseEntityAssembler.toResponseEntityFromResult(result,

@@ -19,13 +19,13 @@ Generated from the controllers by `tools/generate_docs.py`. Base path `/api/v1`.
 
 | Method | Path | Access | Summary |
 |---|---|---|---|
-| GET | `/api/v1/discrepancies` | isAuthenticated() | List inventory discrepancies |
-| GET | `/api/v1/discrepancies/{id}` | isAuthenticated() | Get a inventory discrepancy by id |
-| POST | `/api/v1/discrepancies/{id}/resolutions` | ROLE_ADMIN, ROLE_LOGISTICS_MANAGER | Resolve a discrepancy |
-| GET | `/api/v1/reconciliations` | isAuthenticated() | List inventory reconciliations |
-| GET | `/api/v1/reconciliations/{id}` | isAuthenticated() | Get a inventory reconciliation by id |
-| POST | `/api/v1/reconciliations` | isAuthenticated() | Run a physical reconciliation |
-| POST | `/api/v1/reconciliations/{id}/confirmations` | ROLE_ADMIN, ROLE_LOGISTICS_MANAGER | Confirm a reconciliation |
+| GET | `/api/v1/inventory-discrepancies` | isAuthenticated() | List inventory discrepancies |
+| GET | `/api/v1/inventory-discrepancies/{id}` | isAuthenticated() | Get a inventory discrepancy by id |
+| POST | `/api/v1/inventory-discrepancies/{id}/resolutions` | ROLE_ADMIN, ROLE_LOGISTICS_MANAGER | Resolve a discrepancy |
+| GET | `/api/v1/inventory-reconciliations` | isAuthenticated() | List inventory reconciliations |
+| GET | `/api/v1/inventory-reconciliations/{id}` | isAuthenticated() | Get a inventory reconciliation by id |
+| POST | `/api/v1/inventory-reconciliations` | isAuthenticated() | Run a physical reconciliation |
+| POST | `/api/v1/inventory-reconciliations/{id}/confirmations` | ROLE_ADMIN, ROLE_LOGISTICS_MANAGER | Confirm a reconciliation |
 | GET | `/api/v1/batches` | isAuthenticated() | List product batches |
 | GET | `/api/v1/batches/{id}` | isAuthenticated() | Get a product batch by id |
 | POST | `/api/v1/batches` | ROLE_ADMIN, ROLE_LOGISTICS_MANAGER | Register a batch announced by the plant |
@@ -33,8 +33,8 @@ Generated from the controllers by `tools/generate_docs.py`. Base path `/api/v1`.
 | GET | `/api/v1/products` | isAuthenticated() | List products |
 | GET | `/api/v1/products/{id}` | isAuthenticated() | Get a product by id |
 | POST | `/api/v1/products` | ROLE_ADMIN, ROLE_LOGISTICS_MANAGER | Add a product to the catalogue |
-| GET | `/api/v1/zones` | isAuthenticated() | List warehouse zones |
-| GET | `/api/v1/zones/{id}` | isAuthenticated() | Get a warehouse zone by id |
+| GET | `/api/v1/warehouse-zones` | isAuthenticated() | List warehouse zones |
+| GET | `/api/v1/warehouse-zones/{id}` | isAuthenticated() | Get a warehouse zone by id |
 | GET | `/api/v1/waste-records` | isAuthenticated() | List waste records |
 | GET | `/api/v1/waste-records/{id}` | isAuthenticated() | Get a waste record by id |
 | POST | `/api/v1/waste-records` | isAuthenticated() | Report waste |
@@ -45,8 +45,8 @@ Generated from the controllers by `tools/generate_docs.py`. Base path `/api/v1`.
 |---|---|---|---|
 | GET | `/api/v1/cargo-assignments` | isAuthenticated() | List cargo assignments |
 | GET | `/api/v1/cargo-assignments/{id}` | isAuthenticated() | Get a cargo assignment by id |
-| GET | `/api/v1/destinations` | isAuthenticated() | List delivery destinations |
-| GET | `/api/v1/destinations/{id}` | isAuthenticated() | Get a delivery destination by id |
+| GET | `/api/v1/delivery-destinations` | isAuthenticated() | List delivery destinations |
+| GET | `/api/v1/delivery-destinations/{id}` | isAuthenticated() | Get a delivery destination by id |
 | GET | `/api/v1/dispatch-orders` | isAuthenticated() | List dispatch orders |
 | GET | `/api/v1/dispatch-orders/{id}` | isAuthenticated() | Get a dispatch order by id |
 | POST | `/api/v1/dispatch-orders` | ROLE_ADMIN, ROLE_LOGISTICS_MANAGER | Schedule a dispatch |
@@ -68,17 +68,17 @@ Generated from the controllers by `tools/generate_docs.py`. Base path `/api/v1`.
 | GET | `/api/v1/delivery-records/{id}` | isAuthenticated() | Get a delivery record by id |
 | GET | `/api/v1/route-checkpoints` | isAuthenticated() | List route checkpoints |
 | GET | `/api/v1/route-checkpoints/{id}` | isAuthenticated() | Get a route checkpoint by id |
-| GET | `/api/v1/logs` | isAuthenticated() | List traceability logs |
-| GET | `/api/v1/logs/{id}` | isAuthenticated() | Get a traceability log by id |
-| POST | `/api/v1/logs/{id}/deliveries` | isAuthenticated() | Confirm the delivery |
-| POST | `/api/v1/logs/{id}/rejections` | isAuthenticated() | Register a rejected delivery |
+| GET | `/api/v1/traceability-logs` | isAuthenticated() | List traceability logs |
+| GET | `/api/v1/traceability-logs/{id}` | isAuthenticated() | Get a traceability log by id |
+| POST | `/api/v1/traceability-logs/{id}/deliveries` | isAuthenticated() | Confirm the delivery |
+| POST | `/api/v1/traceability-logs/{id}/rejections` | isAuthenticated() | Register a rejected delivery |
 
 ## telemetry
 
 | Method | Path | Access | Summary |
 |---|---|---|---|
-| GET | `/api/v1/models` | isAuthenticated() | List device models |
-| GET | `/api/v1/models/{id}` | isAuthenticated() | Get a device model by id |
+| GET | `/api/v1/device-models` | isAuthenticated() | List device models |
+| GET | `/api/v1/device-models/{id}` | isAuthenticated() | Get a device model by id |
 | GET | `/api/v1/disconnection-periods` | isAuthenticated() | List disconnection periods |
 | GET | `/api/v1/disconnection-periods/{id}` | isAuthenticated() | Get a disconnection period by id |
 | GET | `/api/v1/location-streams` | isAuthenticated() | List location streams |
@@ -92,10 +92,10 @@ Generated from the controllers by `tools/generate_docs.py`. Base path `/api/v1`.
 
 | Method | Path | Access | Summary |
 |---|---|---|---|
-| GET | `/api/v1/rules` | isAuthenticated() | List alert rules |
-| GET | `/api/v1/rules/{id}` | isAuthenticated() | Get a alert rule by id |
-| POST | `/api/v1/rules` | ROLE_ADMIN,ROLE_LOGISTICS_MANAGER | Create an alert rule |
-| PATCH | `/api/v1/rules/{id}/states` | ROLE_ADMIN,ROLE_LOGISTICS_MANAGER | Enable or disable a rule |
+| GET | `/api/v1/alert-rules` | isAuthenticated() | List alert rules |
+| GET | `/api/v1/alert-rules/{id}` | isAuthenticated() | Get a alert rule by id |
+| POST | `/api/v1/alert-rules` | ROLE_ADMIN,ROLE_LOGISTICS_MANAGER | Create an alert rule |
+| PATCH | `/api/v1/alert-rules/{id}/states` | ROLE_ADMIN,ROLE_LOGISTICS_MANAGER | Enable or disable a rule |
 | GET | `/api/v1/corrective-actions` | isAuthenticated() | List corrective actions |
 | GET | `/api/v1/corrective-actions/{id}` | isAuthenticated() | Get a corrective action by id |
 | GET | `/api/v1/incidents` | isAuthenticated() | List incidents |
@@ -112,7 +112,7 @@ Generated from the controllers by `tools/generate_docs.py`. Base path `/api/v1`.
 
 | Method | Path | Access | Summary |
 |---|---|---|---|
-| GET | `/api/v1/analytics/indicators` | ROLE_ADMIN, ROLE_LOGISTICS_MANAGER | Compute the indicators of a period |
+| GET | `/api/v1/indicators` | ROLE_ADMIN, ROLE_LOGISTICS_MANAGER | Compute the indicators of a period |
 | GET | `/api/v1/logistics-reports` | ROLE_ADMIN, ROLE_LOGISTICS_MANAGER | List logistics reports |
 | GET | `/api/v1/logistics-reports/{id}` | ROLE_ADMIN, ROLE_LOGISTICS_MANAGER | Get a logistics report by id |
 | POST | `/api/v1/logistics-reports` | ROLE_ADMIN, ROLE_LOGISTICS_MANAGER | Generate and save a logistics report |

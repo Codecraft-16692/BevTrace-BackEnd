@@ -9,6 +9,9 @@ import com.codecraft.bevtrace.platform.subscription.interfaces.rest.transform.Pa
 import com.codecraft.bevtrace.platform.shared.application.result.ApplicationError;
 import com.codecraft.bevtrace.platform.shared.interfaces.rest.transform.ErrorResponseAssembler;
 import io.swagger.v3.oas.annotations.Operation;
+import io.swagger.v3.oas.annotations.media.Content;
+import io.swagger.v3.oas.annotations.media.Schema;
+import io.swagger.v3.oas.annotations.responses.ApiResponse;
 import io.swagger.v3.oas.annotations.tags.Tag;
 import org.springframework.http.ResponseEntity;
 import org.springframework.security.access.prepost.PreAuthorize;
@@ -30,7 +33,7 @@ import static org.springframework.http.MediaType.APPLICATION_JSON_VALUE;
  */
 @RestController
 @RequestMapping(value = "/api/v1/payments", produces = APPLICATION_JSON_VALUE)
-@Tag(name = "Payments", description = "Payments of the subscription context")
+@Tag(name = "Subscription - Payments", description = "Payments charged for the subscriptions.")
 public class PaymentsController {
 
     private final PaymentQueryService queryService;
@@ -70,6 +73,8 @@ public class PaymentsController {
     @PreAuthorize("isAuthenticated()")
     @GetMapping("/{id}")
     @Operation(summary = "Get a payment by id")
+    @ApiResponse(responseCode = "200", description = "The payment was found",
+            content = @Content(schema = @Schema(implementation = PaymentResource.class)))
     public ResponseEntity<?> getById(@PathVariable Long id, Authentication authentication) {
         return queryService.handle(new GetPaymentByIdQuery(id))
                 .filter(e -> isAdmin(authentication) || currentUserId(authentication).equals(e.getUserId()))
