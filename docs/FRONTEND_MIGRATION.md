@@ -16,8 +16,8 @@ CORS allows `http://localhost:4200` by default (`CORS_ORIGINS` to change it).
 
 | Frontend today | Backend |
 |---|---|
-| `GET /users?email=...&_expand=role` and compare the password in the browser | `POST /authentication/sign-in` `{ email, password }` -> `{ id, name, email, roles, token }` (same shape as `SignInResource`). wrong credentials = 400 with `details: iam.errors.invalid-credentials`; disabled account = 409 with `details: iam.errors.account-disabled` |
-| `POST /users` (sign-up) | `POST /authentication/sign-up` `{ roleId, name, email, phone, password }` -> `201 { id, name, email }`. Administrators cannot self-register |
+| `GET /users?email=...&_expand=role` and compare the password in the browser | `POST /authentication/tokens` `{ email, password }` -> `{ id, name, email, roles, token }` (same shape as `SignInResource`). wrong credentials = 400 with `details: iam.errors.invalid-credentials`; disabled account = 409 with `details: iam.errors.account-disabled` |
+| `POST /users` (sign-up) | `POST /users` `{ roleId, name, email, phone, password }` -> `201 { id, name, email }`. Administrators cannot self-register |
 | fake token `btoa(...)` | the JWT. Add an `HttpInterceptorFn` that sets `Authorization: Bearer <token>` on every request to `serverBasePath` and signs the user out on 401 |
 | passwords inside `GET /users` | never returned |
 
@@ -47,30 +47,29 @@ Interpolation parameters (`{available}`, ...) are no longer sent: the message of
 | `InventoryStore.registerBatch` | `POST /batches` | duplicate code (409 `inventory.errors.batch-duplicated` in `details`), code format |
 | `receiveBatch` | `POST /batches/receptions` `{scanCode}` | `invalid-code`, `already-received` |
 | `registerWaste` | `POST /waste-records` `{batchId, quantity, reason}` | stock deduction is done by the server (do not `PATCH` the batch) |
-| `runReconciliation` | `POST /reconciliations` `{counts:[{batchId,countedQty}]}` | creates discrepancies and notifies managers |
-| `confirmReconciliation` | `POST /reconciliations/{id}/confirmation` | `pending-discrepancies` |
-| `resolveDiscrepancy` | `POST /discrepancies/{id}/resolution` `{note}` | adjusts the batch stock |
+| `runReconciliation` | `POST /inventory-reconciliations` `{counts:[{batchId,countedQty}]}` | creates discrepancies and notifies managers |
+| `confirmReconciliation` | `POST /inventory-reconciliations/{id}/confirmations` | `pending-discrepancies` |
+| `resolveDiscrepancy` | `POST /inventory-discrepancies/{id}/resolutions` `{note}` | adjusts the batch stock |
 | `DispatchStore.scheduleDispatch` | `POST /dispatch-orders` `{destinationId, scheduledDate, priority, items:[{batchId,quantity}]}` | past date, free stock, weight/pallets (server computes them) |
-| `assignVehicle` | `POST /dispatch-orders/{id}/vehicle-assignment` `{vehicleId}` | vehicle/driver/capacity; reserves the vehicle; notifies operators |
-| `validateCargo` | `POST /dispatch-orders/{id}/cargo-validation` `{scannedPallets}` | exact pallet match |
-| `changePriority` | `PATCH /dispatch-orders/{id}/priority` `{priority}` | only SCHEDULED/AUTHORIZED |
-| `registerDeparture` | `POST /dispatch-orders/{id}/departure` | deducts stock **and starts the traceability** server-side. Delete `startRouteTraceability` and the batch `PATCH`es |
-| `cancelOrder` | `POST /dispatch-orders/{id}/cancellation` | releases the vehicle |
+| `assignVehicle` | `POST /dispatch-orders/{id}/vehicle-assignments` `{vehicleId}` | vehicle/driver/capacity; reserves the vehicle; notifies operators |
+| `validateCargo` | `POST /dispatch-orders/{id}/cargo-validations` `{scannedPallets}` | exact pallet match |
+| `changePriority` | `PATCH /dispatch-orders/{id}/priorities` `{priority}` | only SCHEDULED/AUTHORIZED |
+| `registerDeparture` | `POST /dispatch-orders/{id}/departures` | deducts stock **and starts the traceability** server-side. Delete `startRouteTraceability` and the batch `PATCH`es |
+| `cancelOrder` | `POST /dispatch-orders/{id}/cancellations` | releases the vehicle |
 | `completeDelivery` | *(removed)* | done when traceability confirms the delivery |
-| `TraceabilityStore.finalizeDelivery` | `POST /logs/{id}/delivery` `{receivedBy}` | checkpoint, record, log, order and vehicle are updated atomically |
-| `rejectDelivery` | `POST /logs/{id}/rejection` `{reason}` | keeps the shipment open |
+| `TraceabilityStore.finalizeDelivery` | `POST /traceability-logs/{id}/deliveries` `{receivedBy}` | checkpoint, record, log, order and vehicle are updated atomically |
+| `rejectDelivery` | `POST /traceability-logs/{id}/rejections` `{reason}` | keeps the shipment open |
 | `TelemetryStore.provisionDevice` | `POST /devices` `{vehicleId, modelId, deviceCode}` | duplicate code / vehicle already has a device |
 | `IncidentStore.detectAnomalies` | `POST /incidents/detections` -> `{created, reopened}` | rule evaluation, dedupe and 24 h reopen window |
-| `acknowledge` | `POST /incidents/{id}/acknowledgement` | user taken from the token |
+| `acknowledge` | `POST /incidents/{id}/acknowledgments` | user taken from the token |
 | `registerCorrectiveAction` | `POST /incidents/{id}/corrective-actions` `{description}` | |
-| `resolveIncident` | `POST /incidents/{id}/resolution` | needs an action |
-| `createRule` / `setRuleActive` | `POST /rules` / `PATCH /rules/{id}/active` `{active}` | |
-| `notify(...)`, `markNotificationRead` | *(remove `notify`)* / `PATCH /notifications/{id}/read` | notifications are created by the server from events |
-| `AnalyticsStore.generateReport` | `POST /logistics-reports` `{periodStart, periodEnd}` | KPIs computed on the server. `GET /analytics/indicators?periodStart&periodEnd` returns the same indicators for the dashboard |
+| `resolveIncident` | `POST /incidents/{id}/resolutions` | needs an action |
+| `createRule` / `setRuleActive` | `POST /alert-rules` / `PATCH /alert-rules/{id}/states` `{active}` | |
+| `notify(...)`, `markNotificationRead` | *(remove `notify`)* / `PATCH /notifications/{id}/read-receipts` | notifications are created by the server from events |
+| `AnalyticsStore.generateReport` | `POST /logistics-reports` `{periodStart, periodEnd}` | KPIs computed on the server. `GET /indicators?periodStart&periodEnd` returns the same indicators for the dashboard |
 | `SubscriptionStore.subscribeToPlan` | `POST /subscriptions` `{companyName, planCode, billingCycle, cardHolder, cardNumber}` | Luhn, declined test card -> 422 (`details: subscription.errors.payment-declined`) (a FAILED payment is recorded) |
-| `cancelSubscription` | `POST /subscriptions/{id}/cancellation` | owner or admin |
-| `subscribeNewsletter`, `submitContactRequest` | `POST /newsletter-subscribers`, `POST /contact-requests` | public |
-| `IamStore.assignRole` / `setUserActive` | `PATCH /users/{id}/role` `{roleId}` / `PATCH /users/{id}/active` `{active}` | admin only, not yourself |
+| `cancelSubscription` | `POST /subscriptions/{id}/cancellations` | owner or admin |
+| `IamStore.assignRole` / `setUserActive` | `POST /users/{id}/permissions` `{roleId}` / `POST /users/{id}/revocations` | admin, or logistics manager for the warehouse operator role; not yourself |
 
 Keep the client-side validations as *UX hints*; the server is the authority. Every `userId`/`managerId` that the client used to send comes from the token now.
 
